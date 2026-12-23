@@ -1,50 +1,34 @@
 class Solution:
-    def isValidSudoku(self, board: List[List[str]]) -> bool:
-        box_map = {}
-        row_map = {}
-        col_map = {}
+    def isValidSudoku(self, board: list[list[str]]) -> bool:
+        """
+        instead of doing three passes for each col, row and boxes, have one check for each cell with a seen set of row, col and box
 
-        for i in range(9): # Row
-            for j in range(9): # Element
+        if . then skip, else add to seen sets
+        if not . then compare first and if already in seen then ret false
+        """
 
-                # Add rows to row hashmap
-                if row_map.get(i) == None:
-                    if board[i][j].isalnum():
-                        row_map[i] = [board[i][j]]
-                else:
-                    if board[i][j].isalnum():
-                        row_map[i].append(board[i][j])
+        col_seen = [set() for _ in range(9)]
+        row_seen = [set() for _ in range(9)]
+        box_seen = [set() for _ in range(9)]
 
-                # Add cols to col hashmap
-                if col_map.get(j) == None:
-                    if board[i][j].isalnum():
-                        col_map[j] = [board[i][j]]
-                else:
-                    if board[i][j].isalnum():
-                        col_map[j].append(board[i][j])
+        for r in range(len(board)):
+            for c in range(len(board[0])):
+                box_index = 3 * (r // 3) + (c // 3)
 
-                # Add to proper box hashmap
-                key = str(i // 3) + str(j // 3)
-                if box_map.get(key) == None:
-                    if board[i][j].isalnum():
-                        box_map[key] = [board[i][j]]
-                else:
-                    if board[i][j].isalnum():
-                        box_map[key].append(board[i][j])
+                if board[r][c] != ".":
+                    if board[r][c] in col_seen[c]:
+                        return False
+                    else:
+                        col_seen[c].add(board[r][c])
 
-        # Check if each box is clear of repetition
-        for box_values in box_map.values():
-            if len(box_values) != len(set(box_values)):
-                return False
-
-        # Check if row is clear of repetition
-        for row_values in row_map.values():
-            if len(row_values) != len(set(row_values)):
-                return False
-        
-        # Check if row is clear of repetition
-        for col_values in col_map.values():
-            if len(col_values) != len(set(col_values)):
-                return False
+                    if board[r][c] in row_seen[r]:
+                        return False
+                    else:
+                        row_seen[r].add(board[r][c])
+                    
+                    if board[r][c] in box_seen[box_index]:
+                        return False
+                    else:
+                        box_seen[box_index].add(board[r][c])
 
         return True
