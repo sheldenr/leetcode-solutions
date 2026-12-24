@@ -1,31 +1,40 @@
+from collections import deque
+
 class Solution:
     def numIslands(self, grid: List[List[str]]) -> int:
-        if not grid:
+        """
+        traverse through each node
+        keep track of visited set and number of islands
+        if land node && not visited: incremenet islands and traverse all connected land nodes using dfs or bfs 
+        return num of islands
+
+        this is bfs implementation
+        """
+
+        if not grid or not grid[0]:
             return 0
 
-        rows, columns = len(grid), len(grid[0])
-        island_count = 0
+        visited = set() # set[tuple[int, int]]
+        num_of_islands = 0
 
-        def dfs(row, col):
-            if row < 0 or row >= rows or col < 0 or col >= columns:
-                return
+        for row in range(len(grid)):
+            for col in range(len(grid[0])):
+                if (row, col) not in visited and grid[row][col] == "1":
+                    num_of_islands += 1
+                    visited.add((row, col))
+                    queue = deque([(row, col)]) # queue of tuple[int, int]'s
 
-            if grid[row][col] != '1':
-                return
+                    while queue:
+                        cr, cc = queue.popleft()
+                        for dr, dc in [(-1, 0), (1, 0), (0, 1), (0, -1)]:
+                            nr, nc = cr + dr, cc + dc
+                            if (
+                                0 <= nr < len(grid)
+                                and 0 <= nc < len(grid[0])
+                                and grid[nr][nc] == "1"
+                                and (nr, nc) not in visited
+                            ):                      
+                                visited.add((nr, nc))
+                                queue.append((nr, nc))
 
-
-            grid[row][col] = '0'
-
-            dfs(row+1, col)
-            dfs(row-1, col)
-            dfs(row, col+1)
-            dfs(row, col-1)
-
-
-        for r in range(rows):
-            for c in range(columns):
-                if grid[r][c] == '1':
-                    dfs(r, c)
-                    island_count += 1
-
-        return island_count
+        return num_of_islands
